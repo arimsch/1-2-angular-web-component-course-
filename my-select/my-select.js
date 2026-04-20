@@ -32,6 +32,7 @@ class MySelect extends HTMLElement {
   #optionsBox;
 
   connectedCallback() {
+    this.attachShadow({ mode: "open" });
     this.#createTemplate();
   }
 
@@ -40,8 +41,10 @@ class MySelect extends HTMLElement {
     this.#removeOptions();
     const selectPopupOptions = this.#renderOptions(options);
     const template = document.createElement("template");
-    template.innerHTML = this.selectTemplates.mainElContent(selectPopupOptions);
-    this.append(template.content.cloneNode(true));
+    template.innerHTML =
+      this.#getStyles() +
+      this.selectTemplates.mainElContent(selectPopupOptions);
+    this.shadowRoot.append(template.content.cloneNode(true));
     this.#initElements();
   }
 
@@ -57,10 +60,22 @@ class MySelect extends HTMLElement {
   }
 
   #initElements() {
-    this.#selectButton = this.querySelector(".select-button");
-    this.#selectPopup = this.querySelector(".select-popup");
-    this.#selectPopupSearch = this.querySelector(".select-popup-search");
-    this.#optionsBox = this.querySelector(".select-popup-options");
+    this.#selectButton = this.shadowRoot.querySelector(".select-button");
+    this.#selectPopup = this.shadowRoot.querySelector(".select-popup");
+    this.#selectPopupSearch = this.shadowRoot.querySelector(
+      ".select-popup-search",
+    );
+    this.#optionsBox = this.shadowRoot.querySelector(".select-popup-options");
+  }
+
+  #getStyles() {
+    return `
+      <style>
+        :host {
+          display: inline-block;
+        }
+      </style>
+    `;
   }
 }
 
